@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canongate"
+version = "0.1.0"
+description = "Local-first refinement harness and factual domain-memory layer for Spec-Driven Development"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+canongate = "canongate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["canongate*"]
