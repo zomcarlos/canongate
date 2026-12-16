@@ -1,0 +1,39 @@
+name: canongate
+version: 1
+description: Domain-grounded Spec-Driven Development workflow with rule traceability and post-delivery harvesting
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Change proposal linking intent, impacted domain rules, and confirmed confidence status
+    template: templates/proposal.md
+    requires: []
+
+  - id: specs
+    generates: specs/**/*.md
+    description: Delta behavior specifications (ADDED/MODIFIED/REMOVED) traceable to domain rule IDs
+    template: templates/spec.md
+    requires:
+      - proposal
+
+  - id: design
+    generates: design.md
+    description: Technical design, invariants/compliance checklist, and rollback plan
+    template: templates/design.md
+    requires:
+      - specs
+
+  - id: tasks
+    generates: tasks.md
+    description: Ordered implementation and verification checklist
+    template: templates/tasks.md
+    requires:
+      - design
+
+apply:
+  requires:
+    - tasks
+  tracks: tasks.md
+  instruction: |
+    Implement tasks strictly against specs and design. Verify every referenced domain rule ID
+    with an automated test. Stage unexpected legacy discoveries in domain-context/staging/
+    rather than mutating canonical domain rules before merge and archive.

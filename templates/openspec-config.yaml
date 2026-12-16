@@ -1,0 +1,17 @@
+# Drop-in OpenSpec configuration activating the Canongate schema.
+# Copy or merge into your project's openspec/config.yaml.
+
+schema: canongate
+
+context: |
+  Domain rules and invariants live in the configured Canongate domain-context pack.
+  Follow INDEX.md and GLOSSARY.md before proposing behavioral changes.
+
+rules:
+  proposal:
+    - Reference impacted domain rule IDs explicitly (e.g., [DOM-001]).
+    - Refuse proposal generation if critical business unknowns remain PENDING.
+  specs:
+    - Use Given/When/Then scenarios traceable to domain rule IDs.
+  tasks:
+    - Cover every modified or added business rule with an automated test.
