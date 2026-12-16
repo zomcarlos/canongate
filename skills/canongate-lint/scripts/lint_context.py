@@ -1,8 +1,11 @@
-"""Deterministic linters for domain-context packs and Agent Skills."""
+#!/usr/bin/env python3
+"""Deterministic linter for domain-context packs and Agent Skills."""
 
 from __future__ import annotations
 
+import argparse
 from dataclasses import asdict, dataclass
+import json
 from pathlib import Path
 import re
 
@@ -262,3 +265,49 @@ def lint_skills(skills_dir: Path) -> list[Finding]:
             findings.append(Finding("error", rel, "skill instructions body is empty"))
 
     return findings
+
+
+def _load_config() -> dict[str, object]:
+    cfg = Path("canongate.json")
+    if cfg.is_file():
+        return json.loads(cfg.read_text(encoding="utf-8"))
+    return {}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate domain-context rules, budget, secrets, and skills.")
+    parser.add_argument("context_dir", nargs="?", help="Path to domain-context directory")
+    parser.add_argument("--skills-dir", help="Also validate Agent Skills directory")
+    parser.add_argument("--max-lines", type=int, help="Context line budget per domain file")
+    parser.add_argument("--strict", action="store_true", help="Fail on warnings as well as errors")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    args = parser.parse_args(argv)
+
+    cfg = _load_config()
+    max_lines = args.max_lines if args.max_lines is not None else int(cfg.get("maxContextLines", 300))
+    findings: list[Finding] = []
+
+    if args.context_dir or not args.skills_dir:
+        ctx_path = Path(args.context_dir or str(cfg.get("contextDir", "domain-context")))
+        findings.extend(lint_context(ctx_path, max_lines=max_lines))
+
+    if args.skills_dir:
+        findings.extend(lint_skills(Path(args.skills_dir)))
+
+    errors = [f for f in findings if f.level == "error"]
+    warnings = [f for f in findings if f.level == "warning"]
+    failed = bool(errors or (args.strict and warnings))
+
+    if args.json:
+        print(json.dumps({"passed": not failed, "findings": [f.to_dict() for f in findings]}, indent=2))
+    else:
+        for finding in findings:
+            print(f"[{finding.level.upper()}] {finding.path}: {finding.message}")
+        if not findings:
+            print("OK: no findings.")
+
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

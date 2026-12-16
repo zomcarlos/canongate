@@ -2,7 +2,7 @@
 name: canongate-intake
 description: Collect read-only factual context across domain-context, local code, and available MCPs before technical refinement. Use when starting a ticket or change request to build a cited dossier, classify complexity, and surface real business unknowns.
 license: MIT
-compatibility: Local coding agent with shell/file access; optional read-only MCPs (issue tracker, wiki, git host, logs, scanners).
+compatibility: Runs inside AI coding clients (Claude Code, Antigravity, Kiro, Cursor, Codex) with file/shell access; optional read-only MCPs.
 ---
 
 # Canongate Intake
@@ -21,9 +21,13 @@ Infer the working language from the user's input, ticket, and `domain-context/`.
 ## Procedure
 
 1. **Bootstrap Context (Low Token Budget)**
-   - Read `<contextDir>/INDEX.md` and `<contextDir>/GLOSSARY.md`.
+   - Read `<contextDir>/INDEX.md` and `<contextDir>/GLOSSARY.md`. If missing, stop and run `canongate-setup` first.
    - Identify candidate domains touched by the ticket. Open only matching `<contextDir>/domains/<domain>/` files.
-   - Run `canongate search "<keywords>"` to locate related rules, invariants, and past `ledger/` entries. Never treat `staging/` as canonical truth.
+   - Search `<contextDir>` for related rules, invariants, and past `ledger/` entries while excluding `staging/`:
+     ```bash
+     rg -n -i --glob '*.md' --glob '!staging/**' "<keywords>" <contextDir>
+     ```
+     (Or use the client's native file search excluding `staging/`.) Never treat `staging/` as canonical truth.
 
 2. **Isolated Multi-Source Collection (Strictly Read-Only)**
    - Inspect relevant local repository files and existing `<openspecDir>/specs/`.

@@ -13,5 +13,5 @@
 
 1. Always read `GLOSSARY.md` alongside this index before refining a ticket.
 2. Open only the `domains/<domain>/` files relevant to the current change.
-3. Query `ledger/` via `canongate search` for historical rule changes and technical traps.
+3. Search `ledger/` (excluding `staging/`) for historical rule changes and technical traps.
 4. Never read `staging/` as canonical truth.

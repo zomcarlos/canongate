@@ -1,7 +1,9 @@
-"""Deterministic post-delivery Hard Gate executed before harvesting learnings."""
+#!/usr/bin/env python3
+"""Deterministic post-delivery Hard Gate executed by canongate-harvest."""
 
 from __future__ import annotations
 
+import argparse
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
@@ -11,6 +13,7 @@ from typing import Callable
 
 CommandRunner = Callable[[list[str]], subprocess.CompletedProcess[str]]
 UNCHECKED_TASK_RE = re.compile(r"^\s*-\s+\[\s\]\s+", re.MULTILINE)
+DEFAULT_DONE_STATUSES = frozenset({"done", "released", "closed", "deployed"})
 
 
 @dataclass(frozen=True)
@@ -107,7 +110,7 @@ def check_merged_pr(
 
 
 def check_openspec_archive(card: str, openspec_dir: Path) -> CheckResult:
-    """Verify an archived OpenSpec change exists for the card with no open tasks."""
+    """Verify an archived OpenSpec change exists for the card with no unchecked tasks."""
     archive_root = openspec_dir / "changes" / "archive"
     if not archive_root.is_dir():
         return CheckResult("openspec-archive", False, f"archive directory not found: {archive_root}")
@@ -156,19 +159,64 @@ def evaluate_gate(
     pr: int | None = None,
     repo: str | None = None,
     openspec_dir: Path = Path("openspec"),
-    require_archive: bool = True,
     ticket_status: str | None = None,
     done_statuses: set[str] | None = None,
     runner: CommandRunner = _default_runner,
 ) -> GateResult:
-    """Run all delivery checks; fails closed if any required check fails."""
-    checks: list[CheckResult] = [check_merged_pr(card, pr=pr, repo=repo, runner=runner)]
-
-    if require_archive:
-        checks.append(check_openspec_archive(card, openspec_dir))
+    """Run all mandatory delivery checks; fails closed if any check fails."""
+    checks: list[CheckResult] = [
+        check_merged_pr(card, pr=pr, repo=repo, runner=runner),
+        check_openspec_archive(card, openspec_dir),
+    ]
 
     if ticket_status is not None:
-        valid_states = {s.lower() for s in (done_statuses or {"done", "released", "closed", "deployed"})}
+        valid_states = {s.lower() for s in (done_statuses or set(DEFAULT_DONE_STATUSES))}
         checks.append(check_ticket_status(ticket_status, valid_states))
 
     return GateResult(card=card, passed=all(c.passed for c in checks), checks=checks)
+
+
+def _load_config() -> dict[str, object]:
+    cfg = Path("canongate.json")
+    if cfg.is_file():
+        return json.loads(cfg.read_text(encoding="utf-8"))
+    return {}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Verify delivery Hard Gate before canongate-harvest.")
+    parser.add_argument("--card", required=True, help="Ticket or change identifier (e.g., ENG-123)")
+    parser.add_argument("--pr", type=int, help="Specific GitHub PR number")
+    parser.add_argument("--repo", help="GitHub repository in owner/name format")
+    parser.add_argument("--openspec-dir", help="Path to openspec directory")
+    parser.add_argument("--ticket-status", help="Current ticket status fetched from tracker/MCP")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    args = parser.parse_args(argv)
+
+    cfg = _load_config()
+    openspec_dir = Path(args.openspec_dir or str(cfg.get("openspecDir", "openspec")))
+    done_statuses = {str(s).lower() for s in cfg.get("doneStatuses", DEFAULT_DONE_STATUSES)}
+
+    result = evaluate_gate(
+        args.card,
+        pr=args.pr,
+        repo=args.repo,
+        openspec_dir=openspec_dir,
+        ticket_status=args.ticket_status,
+        done_statuses=done_statuses,
+    )
+
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        label = "PASS" if result.passed else "BLOCKED"
+        print(f"Gate [{label}] for {result.card}")
+        for check in result.checks:
+            marker = "OK" if check.passed else "FAIL"
+            print(f"  [{marker}] {check.name}: {check.detail}")
+
+    return 0 if result.passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

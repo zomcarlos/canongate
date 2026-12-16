@@ -1,8 +1,8 @@
 ---
 name: canongate-lint
-description: Run deterministic and semantic hygiene over domain-context to prevent context rot, conflicting business rules, broken references, and oversized files. Use periodically or before major domain refactoring.
+description: Run deterministic and semantic hygiene over domain-context using the bundled lint script to prevent context rot, conflicting business rules, broken references, and oversized files. Use periodically or before major domain refactoring.
 license: MIT
-compatibility: Requires `canongate lint` CLI.
+compatibility: Requires Python 3.10+.
 ---
 
 # Canongate Lint
@@ -16,7 +16,10 @@ Respond and propose edits in the language used by `domain-context/`.
 ## Procedure
 
 1. **Deterministic Validation**
-   - Run `canongate lint <contextDir> --json`.
+   - Run this skill's bundled script (`<skill-dir>/scripts/lint_context.py`):
+     ```bash
+     python3 <skill-dir>/scripts/lint_context.py <contextDir> --json
+     ```
    - List every error (duplicate IDs, missing metadata, invalid statuses, leaked secret patterns) and warning (files exceeding the context line budget).
 
 2. **Semantic Audit**

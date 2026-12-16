@@ -1,8 +1,8 @@
 ---
 name: canongate-harvest
-description: Promote delivery-verified business rules, glossary updates, ADRs, and atomic learnings into canonical domain-context after a card is shipped. Runs the deterministic Canongate delivery Hard Gate first and aborts if the change is not merged and archived.
+description: Promote delivery-verified business rules, glossary updates, ADRs, and atomic learnings into canonical domain-context after a card is shipped. Runs the bundled deterministic Hard Gate script first and aborts if the PR is not merged or the OpenSpec change is not archived.
 license: MIT
-compatibility: Requires `canongate check-gate`, Git, and GitHub CLI (`gh`).
+compatibility: Requires OpenSpec (`/openspec-archive-change`), Git, GitHub CLI (gh), and Python 3.10+.
 ---
 
 # Canongate Harvest
@@ -17,9 +17,9 @@ Infer the working language from `domain-context/` and the archived change. Write
 
 Before editing any file in `domains/`, `GLOSSARY.md`, `adrs/`, or `ledger/`:
 
-1. Run the deterministic gate CLI:
+1. Run the bundled gate script from this skill's directory (`<skill-dir>/scripts/check_gate.py`):
    ```bash
-   canongate check-gate --card <CARD-ID> [--pr <PR_NUM>] [--ticket-status <STATUS>] --json
+   python3 <skill-dir>/scripts/check_gate.py --card <CARD-ID> [--pr <PR_NUM>] [--ticket-status <STATUS>] --json
    ```
    (Fetch ticket status via read-only tracker MCP if configured.)
 2. **If exit code is non-zero, STOP IMMEDIATELY.** Report the failing checks and leave all canonical files untouched. Never bypass or rationalize around a failed gate.
@@ -46,9 +46,9 @@ Before editing any file in `domains/`, `GLOSSARY.md`, `adrs/`, or `ledger/`:
    - **Cleanup:** Remove processed `<contextDir>/staging/<CARD-ID>*` files.
 
 4. **Validate and Propose Reviewable Change**
-   - Run `canongate lint <contextDir> --strict`. Fix any schema, duplicate ID, budget, or secret-hygiene findings.
+   - Run `python3 <canongate-lint-dir>/scripts/lint_context.py <contextDir> --strict`. Fix any schema, duplicate ID, budget, or secret-hygiene findings.
    - Present the exact diff for review and, when confirmed by the user, open a small PR against the `domain-context` repository for domain-owner approval.
 
 ## Stop Condition
 
-Output the gate result, exact files updated, `canongate lint` status, and PR status (or confirmation that no canonical knowledge needed updating).
+Output the gate result, exact files updated, lint status, and PR status (or confirmation that no canonical knowledge needed updating).

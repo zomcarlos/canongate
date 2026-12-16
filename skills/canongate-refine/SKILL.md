@@ -1,8 +1,8 @@
 ---
 name: canongate-refine
-description: Run the Canongate middlegate between refinement and implementation. Conducts a domain-anchored interview with rule conflict detection and a Confidence Gate, then compiles validated decisions into a native OpenSpec change. Use after canongate-intake on business-critical work.
+description: Run the Canongate middlegate between technical refinement and implementation. Orchestrates mattpocock/skills (grill-with-docs, to-spec) anchored in domain-context with rule conflict detection and a Confidence Gate, then compiles validated decisions into a native OpenSpec change. Use after canongate-intake on business-critical work.
 license: MIT
-compatibility: Works with OpenSpec (`openspec/schemas/canongate`) and composes with mattpocock/skills (`grill-with-docs`, `to-spec`) when installed.
+compatibility: Requires OpenSpec (`openspec/schemas/canongate`) and mattpocock/skills (`grill-with-docs`, `to-spec`) installed via canongate-setup.
 ---
 
 # Canongate Refine (Middlegate)
@@ -13,6 +13,14 @@ Bridge technical refinement and Spec-Driven Development without allowing unverif
 
 Infer the working language from the user, ticket, and `domain-context/`. Conduct the interview, question brief, and OpenSpec prose in that language.
 
+## Mandatory Prerequisites (Zero Degradation)
+
+Verify before starting:
+1. `<openspecDir>/schemas/canongate/schema.yaml` and OpenSpec skills/commands are installed.
+2. `grill-with-docs` and `to-spec` from `mattpocock/skills` are installed in the active AI client.
+
+If any prerequisite is missing, **STOP** and instruct the user to run `canongate-setup` first. Never fall back to a degraded refinement flow.
+
 ## Inputs
 
 - `<contextDir>/staging/<CARD-ID>-dossier.md` (run `canongate-intake` first if missing).
@@ -20,10 +28,10 @@ Infer the working language from the user, ticket, and `domain-context/`. Conduct
 
 ## Procedure
 
-1. **Domain-Anchored Interview**
-   - Follow the relentless, round-by-round questioning style of `grill-with-docs` (if `mattpocock/skills` is installed, invoke/compose it; otherwise apply the same focused Q&A discipline one decision branch at a time).
-   - Anchor every question in the dossier so you never re-ask facts already confirmed in `domain-context/` or code.
-   - Use exact terms from `GLOSSARY.md`. If the user introduces a new domain term or contradicts a glossary definition, pause and clarify.
+1. **Domain-Anchored Interview via `grill-with-docs`**
+   - Invoke/orchestrate `grill-with-docs` (`mattpocock/skills`), feeding it `<contextDir>/staging/<CARD-ID>-dossier.md`, relevant `domains/<domain>/` files, and `GLOSSARY.md` as grounding.
+   - Do not re-ask facts already confirmed in the dossier or codebase; focus rounds on resolving `PENDING` unknowns and edge cases.
+   - Enforce canonical terminology from `GLOSSARY.md`. If the user introduces a new term or contradicts a glossary definition, pause and clarify.
 
 2. **Conflict Detection**
    - Continuously compare user answers against active rules and invariants.
@@ -39,9 +47,8 @@ Infer the working language from the user, ticket, and `domain-context/`. Conduct
      - Output a concise, copy-pasteable **Validation Brief** (3-6 sharp, contextualized questions) ready to send to a senior engineer, tech lead, or product owner.
      - Save updated answers in `<contextDir>/staging/<CARD-ID>-dossier.md` so refinement resumes cleanly once validated.
 
-4. **Compile Native OpenSpec Change**
-   - Once all critical items are `[CONFIRMED]` (compose with `to-spec` when available):
-   - Create a native OpenSpec change under `<openspecDir>/changes/<change-slug>/` following `<openspecDir>/schemas/canongate/`:
+4. **Compile Native OpenSpec Change via `to-spec` + OpenSpec**
+   - Once all critical items are `[CONFIRMED]`, orchestrate `to-spec` (`mattpocock/skills`) to synthesize decisions and materialize them as a native OpenSpec change via `/openspec-propose` using the `canongate` schema (`<openspecDir>/changes/<change-slug>/`):
      - `proposal.md`: intent, scope, impacted rule IDs (`[RULE-ID]`, `[NEW]`, `[MODIFIED]`), and confidence summary.
      - `specs/<capability>/spec.md`: delta specs (`ADDED`, `MODIFIED`, `REMOVED`) with Given/When/Then scenarios traceable to rule IDs.
      - `design.md`: technical design, invariants/compliance checklist, rollback plan.
