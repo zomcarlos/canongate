@@ -35,7 +35,7 @@ def _make_proc(returncode: int = 0, stdout: str = "", stderr: str = "") -> subpr
 
 
 class TestBundledAssets(unittest.TestCase):
-    def test_bundled_templates_and_all_six_skills_pass_strict_lint(self) -> None:
+    def test_bundled_templates_and_all_seven_skills_pass_strict_lint(self) -> None:
         ctx_findings = linter.lint_context(REPO_ROOT / "templates" / "domain-context")
         skill_findings = linter.lint_skills(REPO_ROOT / "skills")
         self.assertEqual(ctx_findings, [], f"unexpected context findings: {ctx_findings}")
@@ -50,6 +50,7 @@ class TestBundledAssets(unittest.TestCase):
                 "canongate-intake",
                 "canongate-lint",
                 "canongate-refine",
+                "canongate-seed",
                 "canongate-setup",
             ],
         )

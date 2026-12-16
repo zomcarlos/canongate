@@ -1,8 +1,8 @@
 ---
 name: canongate-refine
-description: Run the Canongate middlegate between technical refinement and implementation. Orchestrates mattpocock/skills (grill-with-docs, to-spec) anchored in domain-context with rule conflict detection and a Confidence Gate, then compiles validated decisions into a native OpenSpec change. Use after canongate-intake on business-critical work.
+description: Run the Canongate middlegate between technical refinement and implementation. Orchestrates mattpocock/skills (grill-with-docs, grilling, domain-modeling, to-questionnaire, to-spec) anchored in domain-context with rule conflict detection and a Confidence Gate, then compiles validated decisions into a native OpenSpec change. Use after canongate-intake on business-critical work.
 license: MIT
-compatibility: Requires OpenSpec (`openspec/schemas/canongate`) and mattpocock/skills (`grill-with-docs`, `to-spec`) installed via canongate-setup.
+compatibility: Requires OpenSpec (`openspec/schemas/canongate`) and mattpocock/skills (`grilling`, `domain-modeling`, `grill-with-docs`, `to-questionnaire`, `to-spec`) installed via canongate-setup.
 ---
 
 # Canongate Refine (Middlegate)
@@ -17,7 +17,7 @@ Infer the working language from the user, ticket, and `domain-context/`. Conduct
 
 Verify before starting:
 1. `<openspecDir>/schemas/canongate/schema.yaml` and OpenSpec skills/commands are installed.
-2. `grill-with-docs` and `to-spec` from `mattpocock/skills` are installed in the active AI client.
+2. `grilling`, `domain-modeling`, `grill-with-docs`, `to-questionnaire`, and `to-spec` from `mattpocock/skills` are installed in the active AI client.
 
 If any prerequisite is missing, **STOP** and instruct the user to run `canongate-setup` first. Never fall back to a degraded refinement flow.
 
@@ -44,8 +44,8 @@ If any prerequisite is missing, **STOP** and instruct the user to run `canongate
    - Tag every requirement with either `[CONFIRMED: <source or named validator>]` or `[PENDING: <who/what must confirm>]`.
    - If any critical business rule, invariant impact, or acceptance criterion remains `[PENDING]`:
      - **Refuse** to generate the OpenSpec change.
-     - Output a concise, copy-pasteable **Validation Brief** (3-6 sharp, contextualized questions) ready to send to a senior engineer, tech lead, or product owner.
-     - Save updated answers in `<contextDir>/staging/<CARD-ID>-dossier.md` so refinement resumes cleanly once validated.
+     - Orchestrate `to-questionnaire` (`mattpocock/skills`) to produce a prioritized Markdown discovery questionnaire targeting the senior engineer, tech lead, or product owner who holds the missing context, saved at `<contextDir>/staging/<CARD-ID>-questionnaire.md`.
+     - Save updated answers in `<contextDir>/staging/<CARD-ID>-dossier.md` so refinement resumes cleanly once the questionnaire is returned.
 
 4. **Compile Native OpenSpec Change via `to-spec` + OpenSpec**
    - Once all critical items are `[CONFIRMED]`, orchestrate `to-spec` (`mattpocock/skills`) to synthesize decisions and materialize them as a native OpenSpec change via `/openspec-propose` using the `canongate` schema (`<openspecDir>/changes/<change-slug>/`):

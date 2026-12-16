@@ -13,7 +13,7 @@ It operates strictly as an upper orchestration layer over **OpenSpec** and **`ma
 
 ## Core Invariants
 
-1. **No Degraded Mode:** `canongate-refine`, `canongate-build`, and `canongate-harvest` require OpenSpec and `mattpocock/skills` (`grill-with-docs`, `to-spec`, `tdd`, `code-review`, `handoff`). Stop and run `canongate-setup` if any foundation skill or OpenSpec schema is missing.
+1. **No Degraded Mode:** `canongate-seed`, `canongate-intake`, `canongate-refine`, `canongate-build`, and `canongate-harvest` require OpenSpec and `mattpocock/skills` (`grilling`, `domain-modeling`, `grill-with-docs`, `to-spec`, `to-questionnaire`, `research`, `writing-for-agents`, `tdd`, `code-review`, `handoff`). Stop and run `canongate-setup` if any foundation skill or OpenSpec schema is missing.
 2. **Progressive Disclosure:** Load `INDEX.md` and `GLOSSARY.md` first. Open `domains/<name>/` files only when the task touches that domain.
 3. **Non-Discoverable Knowledge Only:** Never duplicate code-obvious details into `domain-context/`. Store only business intent, invariants, regulatory/contract constraints, legacy traps, and historical decisions.
 4. **Read-Only Discovery:** During `canongate-intake` and `canongate-refine`, treat all external MCPs (issue trackers, wikis, Git hosts, observability, scanners) as strictly read-only. Never mutate external systems without explicit user confirmation.

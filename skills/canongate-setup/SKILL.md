@@ -38,12 +38,17 @@ Detect the active AI client (or ask the user once if ambiguous) and map it to it
    - **Fail fast:** If this step fails, stop and resolve the error before continuing.
 
 2. **Install Required Foundation Layer 2 — `mattpocock/skills`**
-   - Install the exact foundation skills orchestrated by Canongate into the target AI client:
+   - Install the exact foundation skills orchestrated by Canongate into the target AI client (including `grilling` and `domain-modeling`, which `grill-with-docs` invokes directly):
      ```bash
      npx -y skills add mattpocock/skills \
        --agent <skills_cli_agent> \
+       --skill grilling \
+       --skill domain-modeling \
        --skill grill-with-docs \
        --skill to-spec \
+       --skill to-questionnaire \
+       --skill research \
+       --skill writing-for-agents \
        --skill tdd \
        --skill code-review \
        --skill handoff \
@@ -73,9 +78,9 @@ Detect the active AI client (or ask the user once if ambiguous) and map it to it
      ```
 
 5. **Verify Complete Stack**
-   - Confirm all three layers exist: OpenSpec (`openspec/schemas/canongate/schema.yaml` + `openspec/config.yaml`), `mattpocock/skills` (`grill-with-docs`, `to-spec`, `tdd`, `code-review`, `handoff`), and Canongate skills (`canongate-*`).
+   - Confirm all three layers exist: OpenSpec (`openspec/schemas/canongate/schema.yaml` + `openspec/config.yaml`), `mattpocock/skills` (`grilling`, `domain-modeling`, `grill-with-docs`, `to-spec`, `to-questionnaire`, `research`, `writing-for-agents`, `tdd`, `code-review`, `handoff`), and Canongate skills (`canongate-*`).
    - Confirm `gh --version` succeeds (required for `canongate-harvest` delivery gating).
 
 ## Stop Condition
 
-Report installed layers, paths written, and guide the user to customize `INDEX.md`, `GLOSSARY.md`, and their first `domains/<name>/rules.md` before running `canongate-intake`.
+Report installed layers, paths written, and guide the user to run `canongate-seed` to populate their first domain (without hand-authoring Markdown) before starting `canongate-intake`.

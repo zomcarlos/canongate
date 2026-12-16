@@ -1,8 +1,8 @@
 ---
 name: canongate-intake
-description: Collect read-only factual context across domain-context, local code, and available MCPs before technical refinement. Use when starting a ticket or change request to build a cited dossier, classify complexity, and surface real business unknowns.
+description: Collect read-only factual context across domain-context, local code, OpenSpec specs, and available MCPs using mattpocock/skills (research) before technical refinement. Use when starting a ticket or change request to build a cited dossier, classify complexity, and surface real business unknowns.
 license: MIT
-compatibility: Runs inside AI coding clients (Claude Code, Antigravity, Kiro, Cursor, Codex) with file/shell access; optional read-only MCPs.
+compatibility: Requires mattpocock/skills (`research`) installed via canongate-setup; optional read-only MCPs.
 ---
 
 # Canongate Intake
@@ -12,6 +12,14 @@ Gather factual grounding before interviewing the developer so new team members d
 ## Language
 
 Infer the working language from the user's input, ticket, and `domain-context/`. Write the dossier and response in that language.
+
+## Mandatory Prerequisites (Zero Degradation)
+
+Verify before starting:
+1. `research` from `mattpocock/skills` is installed in the active AI client.
+2. `<contextDir>/INDEX.md` and `<contextDir>/GLOSSARY.md` exist.
+
+If any prerequisite is missing, **STOP** and instruct the user to run `canongate-setup` first.
 
 ## Inputs
 
@@ -29,10 +37,9 @@ Infer the working language from the user's input, ticket, and `domain-context/`.
      ```
      (Or use the client's native file search excluding `staging/`.) Never treat `staging/` as canonical truth.
 
-2. **Isolated Multi-Source Collection (Strictly Read-Only)**
-   - Inspect relevant local repository files and existing `<openspecDir>/specs/`.
-   - If MCPs are configured in the environment, query only sources relevant to this ticket (issue tracker description/comments, linked docs, recent PRs touching the same files, and logs/scanners only for bugs or security-sensitive changes).
-   - Keep main context clean: if subagents are available, delegate noisy MCP queries and return only cited summaries. Never dump raw MCP payloads into the dossier.
+2. **Isolated Multi-Source Collection via `research` (Strictly Read-Only)**
+   - Orchestrate `research` (`mattpocock/skills`) to investigate **primary sources** in a clean background context: relevant local repository files, existing `<openspecDir>/specs/`, and configured read-only MCPs (issue tracker description/comments, linked docs, recent PRs touching the same files, and logs/scanners only for bugs or security-sensitive changes).
+   - Keep main context clean: return only cited findings from primary sources, never raw MCP payloads.
 
 3. **Classify Complexity (Anti-Bureaucracy)**
    - **`trivial`**: copy edit, obvious localized bug, dependency bump, or change touching zero business rules or invariants. Recommend fast-track directly to execution or minimal OpenSpec.
