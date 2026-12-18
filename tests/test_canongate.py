@@ -36,10 +36,13 @@ def _make_proc(returncode: int = 0, stdout: str = "", stderr: str = "") -> subpr
 
 class TestBundledAssets(unittest.TestCase):
     def test_bundled_templates_and_all_seven_skills_pass_strict_lint(self) -> None:
-        ctx_findings = linter.lint_context(REPO_ROOT / "templates" / "domain-context")
+        setup_assets = REPO_ROOT / "skills" / "canongate-setup" / "assets"
+        ctx_findings = linter.lint_context(setup_assets / "domain-context")
         skill_findings = linter.lint_skills(REPO_ROOT / "skills")
         self.assertEqual(ctx_findings, [], f"unexpected context findings: {ctx_findings}")
         self.assertEqual(skill_findings, [], f"unexpected skill findings: {skill_findings}")
+        self.assertTrue((setup_assets / "openspec" / "schemas" / "canongate" / "schema.yaml").is_file())
+        self.assertTrue((setup_assets / "openspec-config.yaml").is_file())
 
         skill_names = sorted(p.name for p in (REPO_ROOT / "skills").iterdir() if p.is_dir())
         self.assertEqual(

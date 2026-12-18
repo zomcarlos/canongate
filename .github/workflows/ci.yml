@@ -16,4 +16,4 @@ jobs:
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
       - name: Lint starter context and bundled skills
-        run: python3 skills/canongate-lint/scripts/lint_context.py templates/domain-context --skills-dir skills --strict
+        run: python3 skills/canongate-lint/scripts/lint_context.py skills/canongate-setup/assets/domain-context --skills-dir skills --strict

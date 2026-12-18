@@ -50,7 +50,12 @@ Canongate is explicitly built as an **upper orchestration layer** rather than re
 canongate/
 ├── AGENTS.md                                    # Root rules for coding agents
 ├── skills/                                      # Portable Agent Skills (agentskills.io)
-│   ├── canongate-setup/SKILL.md                 # Installs OpenSpec + mattpocock/skills + domain-context
+│   ├── canongate-setup/
+│   │   ├── SKILL.md                             # Installs OpenSpec + mattpocock/skills + domain-context
+│   │   └── assets/                              # Self-contained OpenSpec schema & domain-context starter
+│   │       ├── domain-context/                  # Generic starter pack for any domain/language
+│   │       ├── openspec/schemas/canongate/      # Custom OpenSpec v1 schema and templates
+│   │       └── openspec-config.yaml             # Drop-in OpenSpec config activating `schema: canongate`
 │   ├── canongate-seed/SKILL.md                  # Bootstraps domain-context via research/domain-modeling/questionnaires
 │   ├── canongate-intake/SKILL.md                # Read-only primary-source dossier & gap report (via research)
 │   ├── canongate-refine/SKILL.md                # Middlegate over grill-with-docs, to-questionnaire, to-spec & OpenSpec
@@ -61,10 +66,6 @@ canongate/
 │   └── canongate-lint/
 │       ├── SKILL.md                             # Periodic context hygiene & semantic audit
 │       └── scripts/lint_context.py              # Deterministic rule, budget, secret & skill linter
-├── openspec/schemas/canongate/                  # Custom OpenSpec v1 schema and templates
-├── templates/
-│   ├── domain-context/                          # Generic starter pack for any domain/language
-│   └── openspec-config.yaml                     # Drop-in OpenSpec config activating `schema: canongate`
 └── tests/                                       # Stdlib unittest suite for bundled scripts and skills
 ```
 
@@ -128,7 +129,7 @@ For most squads, `INDEX.md` + `ripgrep` (`rg`) excluding `staging/` is determini
 
 ```bash
 python3 -m unittest discover -s tests -v
-python3 skills/canongate-lint/scripts/lint_context.py templates/domain-context --skills-dir skills --strict
+python3 skills/canongate-lint/scripts/lint_context.py skills/canongate-setup/assets/domain-context --skills-dir skills --strict
 ```
 
 ## License

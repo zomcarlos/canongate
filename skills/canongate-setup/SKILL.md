@@ -56,17 +56,15 @@ Detect the active AI client (or ask the user once if ambiguous) and map it to it
      ```
    - **Fail fast:** If this step fails, stop and resolve the error before continuing.
 
-3. **Install Canongate OpenSpec Schema & Config**
-   - Ensure `openspec/schemas/canongate/` exists with `schema.yaml` and `templates/{proposal,spec,design,tasks}.md` (copy from the Canongate repository's `openspec/schemas/canongate/` if available locally, or scaffold matching the Canongate v1 schema).
-   - Set `schema: canongate` in `openspec/config.yaml` (preserving any existing project rules/context).
+3. **Install Canongate OpenSpec Schema & Config (From Bundled Assets)**
+   - Copy `<skill-dir>/assets/openspec/schemas/canongate/` into `<project>/openspec/schemas/canongate/`.
+   - If `<project>/openspec/config.yaml` does not exist, copy `<skill-dir>/assets/openspec-config.yaml` there; if it already exists, set `schema: canongate` while preserving existing project rules/context.
 
 4. **Scaffold `domain-context` Pack & `canongate.json`**
    - Ask the user where `domain-context` should live:
      - Separate private Git repository (recommended for regulated/enterprise environments, e.g., `../company-domain-context`), or
      - Local directory inside this repository (`domain-context`).
-   - If the target `domain-context` directory does not yet have `INDEX.md` and `GLOSSARY.md`, scaffold it with:
-     - `INDEX.md`, `GLOSSARY.md`, `domains/_example/{rules,invariants,map}.md`, `adrs/0000-template.md`, `ledger/0000-template.md`, and `staging/.gitignore` (`*\n!.gitignore`).
-   - Never overwrite existing `domain-context` files.
+   - If the target `domain-context` directory does not yet have `INDEX.md` and `GLOSSARY.md`, copy `<skill-dir>/assets/domain-context/` into it without overwriting any existing files.
    - Write `canongate.json` at the project root:
      ```json
      {

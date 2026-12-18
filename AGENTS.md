@@ -24,4 +24,4 @@ It operates strictly as an upper orchestration layer over **OpenSpec** and **`ma
 
 - Run unit tests: `python3 -m unittest discover -s tests -v`
 - Validate bundled skills and starter template:
-  `python3 skills/canongate-lint/scripts/lint_context.py templates/domain-context --skills-dir skills --strict`
+  `python3 skills/canongate-lint/scripts/lint_context.py skills/canongate-setup/assets/domain-context --skills-dir skills --strict`
