@@ -72,6 +72,9 @@ class TestBundledAssets(unittest.TestCase):
         self.assertIn("## Why", proposal_text)
         self.assertIn("## What Changes", proposal_text)
 
+        spec_text = (schema_dir / "templates" / "spec.md").read_text(encoding="utf-8")
+        self.assertIn("use ONLY `## ADDED Requirements`", spec_text)
+
         tasks_text = (schema_dir / "templates" / "tasks.md").read_text(encoding="utf-8")
         self.assertIn("## Workflow Follow-Up", tasks_text)
         follow_up = tasks_text.split("## Workflow Follow-Up", 1)[1]

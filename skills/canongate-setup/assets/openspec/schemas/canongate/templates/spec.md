@@ -1,6 +1,7 @@
 # Capability Delta: <Capability Name>
 
 <!-- Express only behavioral deltas using ADDED, MODIFIED, or REMOVED sections. -->
+<!-- For brand-new capabilities not yet in openspec/specs/, use ONLY `## ADDED Requirements` and omit MODIFIED/REMOVED sections. -->
 
 ## ADDED Requirements
 
