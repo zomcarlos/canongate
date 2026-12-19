@@ -28,14 +28,16 @@ Detect the active AI client (or ask the user once if ambiguous) and map it to it
 ## Procedure
 
 1. **Install Required Foundation Layer 1 — OpenSpec**
-   - Check if `openspec` is installed (`which openspec`).
-   - Initialize OpenSpec for the target AI client in the project root:
+   - Check if `openspec` is installed (`which openspec`). If not installed globally, substitute `openspec` with `npx -y @fission-ai/openspec@latest` in every command below.
+   - Disable anonymous telemetry (100% local-first compliance), initialize OpenSpec for the target AI client, enable the `verify` workflow (`openspec-verify-change`, required by `canongate-build`), and refresh skills:
      ```bash
-     openspec init --tools <openspec_tool>
-     # or, if openspec is not installed globally:
-     npx -y @fission-ai/openspec@latest init --tools <openspec_tool>
+     OPENSPEC_TELEMETRY=0 openspec config set telemetry.enabled false
+     OPENSPEC_TELEMETRY=0 openspec init --tools <openspec_tool>
+     OPENSPEC_TELEMETRY=0 openspec config set profile custom
+     OPENSPEC_TELEMETRY=0 openspec config set workflows '["propose","explore","apply","update","sync","verify","archive"]'
+     OPENSPEC_TELEMETRY=0 openspec update
      ```
-   - **Fail fast:** If this step fails, stop and resolve the error before continuing.
+   - **Fail fast:** If any command in this step fails, stop and resolve the error before continuing.
 
 2. **Install Required Foundation Layer 2 — `mattpocock/skills`**
    - Install the exact foundation skills orchestrated by Canongate into the target AI client (including `grilling` and `domain-modeling`, which `grill-with-docs` invokes directly):
@@ -59,6 +61,10 @@ Detect the active AI client (or ask the user once if ambiguous) and map it to it
 3. **Install Canongate OpenSpec Schema & Config (From Bundled Assets)**
    - Copy `<skill-dir>/assets/openspec/schemas/canongate/` into `<project>/openspec/schemas/canongate/`.
    - If `<project>/openspec/config.yaml` does not exist, copy `<skill-dir>/assets/openspec-config.yaml` there; if it already exists, set `schema: canongate` while preserving existing project rules/context.
+   - Validate the installed schema deterministically (fail fast if invalid):
+     ```bash
+     OPENSPEC_TELEMETRY=0 openspec schema validate canongate
+     ```
 
 4. **Scaffold `domain-context` Pack & `canongate.json`**
    - Ask the user where `domain-context` should live:
@@ -76,7 +82,7 @@ Detect the active AI client (or ask the user once if ambiguous) and map it to it
      ```
 
 5. **Verify Complete Stack**
-   - Confirm all three layers exist: OpenSpec (`openspec/schemas/canongate/schema.yaml` + `openspec/config.yaml`), `mattpocock/skills` (`grilling`, `domain-modeling`, `grill-with-docs`, `to-spec`, `to-questionnaire`, `research`, `writing-for-agents`, `tdd`, `code-review`, `handoff`), and Canongate skills (`canongate-*`).
+   - Confirm all three layers exist: OpenSpec (`openspec/schemas/canongate/schema.yaml`, `openspec/config.yaml`, and installed OpenSpec skills including `openspec-verify-change`), `mattpocock/skills` (`grilling`, `domain-modeling`, `grill-with-docs`, `to-spec`, `to-questionnaire`, `research`, `writing-for-agents`, `tdd`, `code-review`, `handoff`), and Canongate skills (`canongate-*`).
    - Confirm `gh --version` succeeds (required for `canongate-harvest` delivery gating).
 
 ## Stop Condition

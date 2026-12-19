@@ -76,7 +76,7 @@ canongate/
 Install directly via `npx skills` targeting your AI coding client (`claude-code`, `antigravity`, `kiro-cli`, `cursor`, `codex`):
 
 ```bash
-npx skills add zomcarlos/canongate --agent claude-code --all --copy --yes
+npx skills add zomcarlos/canongate --agent claude-code --skill "*" --copy --yes
 ```
 
 *(Replace `--agent claude-code` with `antigravity`, `kiro-cli`, `cursor`, or `codex` as needed, or clone this repo and copy `skills/canongate-*` into your client's skills directory.)*
@@ -90,9 +90,9 @@ Open your target project in your AI client and run:
 ```
 
 `canongate-setup` installs and verifies the complete required stack:
-1. Initializes **OpenSpec** for your AI client (`openspec init --tools <client>`);
+1. Disables OpenSpec telemetry (`telemetry.enabled false`), initializes **OpenSpec** for your AI client, and enables the `verify` workflow (`openspec-verify-change`);
 2. Installs all required **`mattpocock/skills`** (`grilling`, `domain-modeling`, `grill-with-docs`, `to-spec`, `to-questionnaire`, `research`, `writing-for-agents`, `tdd`, `code-review`, `handoff`);
-3. Activates the `canongate` OpenSpec schema (`openspec/schemas/canongate/` + `openspec/config.yaml`);
+3. Activates and validates the `canongate` OpenSpec schema (`openspec/schemas/canongate/` + `openspec/config.yaml`);
 4. Scaffolds `domain-context/` (either locally or in a separate private Git repository) and `canongate.json`.
 
 ### 3. Seed Your `domain-context` (No Hand-Authoring Required)

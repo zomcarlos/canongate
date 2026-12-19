@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -57,6 +58,33 @@ class TestBundledAssets(unittest.TestCase):
                 "canongate-setup",
             ],
         )
+
+    def test_openspec_schema_templates_and_setup_invariants(self) -> None:
+        schema_dir = REPO_ROOT / "skills" / "canongate-setup" / "assets" / "openspec" / "schemas" / "canongate"
+        schema_text = (schema_dir / "schema.yaml").read_text(encoding="utf-8")
+        template_refs = re.findall(r"^\s*template:\s*(.+?)\s*$", schema_text, re.MULTILINE)
+        self.assertEqual(len(template_refs), 4)
+        for ref in template_refs:
+            self.assertFalse(ref.startswith("templates/"), f"redundant templates/ prefix in schema.yaml: {ref}")
+            self.assertTrue((schema_dir / "templates" / ref).is_file(), f"missing template file: {ref}")
+
+        proposal_text = (schema_dir / "templates" / "proposal.md").read_text(encoding="utf-8")
+        self.assertIn("## Why", proposal_text)
+        self.assertIn("## What Changes", proposal_text)
+
+        tasks_text = (schema_dir / "templates" / "tasks.md").read_text(encoding="utf-8")
+        self.assertIn("## Workflow Follow-Up", tasks_text)
+        follow_up = tasks_text.split("## Workflow Follow-Up", 1)[1]
+        self.assertNotRegex(follow_up, r"^\s*-\s+\[\s\]", "post-merge follow-up must use plain bullets, not checkboxes")
+
+        readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn('--skill "*"', readme_text)
+        self.assertNotRegex(readme_text, r"--agent\s+\S+\s+--all\b")
+
+        setup_text = (REPO_ROOT / "skills" / "canongate-setup" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("telemetry.enabled false", setup_text)
+        self.assertIn('"verify"', setup_text)
+        self.assertIn("openspec schema validate canongate", setup_text)
 
 
 class TestLintScript(unittest.TestCase):

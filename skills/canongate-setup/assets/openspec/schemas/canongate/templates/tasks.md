@@ -9,5 +9,7 @@
 - [ ] Verify implementation matches all delta specs (`openspec-verify-change`)
 - [ ] Record any newly uncovered legacy constraints in `domain-context/staging/<CARD-ID>-notes.md`
 
-## Post-Merge Follow-Up (After PR Merge & OpenSpec Archive)
-- [ ] Run `canongate-harvest` to promote factual rule changes into `domain-context/`
+## Workflow Follow-Up
+<!-- Plain bullets only (never checkboxes): executed after PR merge and OpenSpec archive. -->
+- Archive the change after merge (`/openspec-archive-change`)
+- Run `canongate-harvest` to promote factual rule changes into `domain-context/`

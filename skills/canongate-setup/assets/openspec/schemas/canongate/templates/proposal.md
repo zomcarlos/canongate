@@ -10,6 +10,10 @@
 ## Why
 <!-- Problem statement and business motivation. Cite ticket or incident links. -->
 
+## What Changes
+<!-- Bullet summary of behavioral capabilities added, modified, or removed. -->
+-
+
 ## Impacted Domain Rules & Invariants
 <!-- List every existing rule touched, modified, or added. -->
 - `[RULE-ID]` — unchanged | modified | superseded | new (reason)

@@ -5,27 +5,27 @@ artifacts:
   - id: proposal
     generates: proposal.md
     description: Change proposal linking intent, impacted domain rules, and confirmed confidence status
-    template: templates/proposal.md
+    template: proposal.md
     requires: []
 
   - id: specs
     generates: specs/**/*.md
     description: Delta behavior specifications (ADDED/MODIFIED/REMOVED) traceable to domain rule IDs
-    template: templates/spec.md
+    template: spec.md
     requires:
       - proposal
 
   - id: design
     generates: design.md
     description: Technical design, invariants/compliance checklist, and rollback plan
-    template: templates/design.md
+    template: design.md
     requires:
       - specs
 
   - id: tasks
     generates: tasks.md
     description: Ordered implementation and verification checklist
-    template: templates/tasks.md
+    template: tasks.md
     requires:
       - design
 
